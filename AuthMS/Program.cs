@@ -1,4 +1,11 @@
+using Application.Interfaces.ICommand;
 using Application.Interfaces.IQuery;
+using Application.Interfaces.IServices.IUserServices;
+using Application.UseCase.UserServices;
+using Application.Validators;
+using FluentValidation.AspNetCore;
+using FluentValidation;
+using Infrastructure.Command;
 using Infrastructure.Persistence;
 using Infrastructure.Query;
 using Microsoft.EntityFrameworkCore;
@@ -31,8 +38,15 @@ var connectionString = builder.Configuration["ConnectionString"];
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
 // Services
+builder.Services.AddScoped<IUserPostServices, UserPostServices>();
 
+//CQRS
+builder.Services.AddScoped<IUserCommand, UserCommand>();
+builder.Services.AddScoped<IUserQuery, UserQuery>();
 
+//validators
+builder.Services.AddValidatorsFromAssembly(typeof(UserRequestValidator).Assembly);
+builder.Services.AddFluentValidationAutoValidation();
 
 //Obtener informacion del claim dentro del service
 

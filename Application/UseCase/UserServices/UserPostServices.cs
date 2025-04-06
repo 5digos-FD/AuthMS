@@ -1,0 +1,67 @@
+﻿using Application.Dtos.Request;
+using Application.Dtos.Response;
+using Application.Exceptions;
+using Application.Interfaces.ICommand;
+using Application.Interfaces.IQuery;
+using Application.Interfaces.IServices.IUserServices;
+using Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.UseCase.UserServices
+{
+    public class UserPostServices : IUserPostServices
+    {
+        private readonly IUserQuery _userQuery;
+        private readonly IUserCommand _userCommand;
+
+        public UserPostServices(IUserQuery userQuery, IUserCommand userCommand)
+        {
+            _userQuery = userQuery;
+            _userCommand = userCommand;
+        }
+
+        public async Task<UserResponse> Register(UserRequest request)
+        {
+            await CheckEmailExist(request.Email);            
+
+            var user = new User
+            {
+                Role = UserRoles.User,
+                IsActive = true,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                Email = request.Email,
+                Dni = request.Dni,
+                Password = request.Password,
+                ImageUrl = "https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png",
+            };            
+
+            await _userCommand.Insert(user);
+
+            return new UserResponse
+            {
+                UserId = user.UserId,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Dni = user.Dni,
+                ImageUrl = user.ImageUrl,
+                Role = user.Role
+            };           
+        }
+
+        private async Task CheckEmailExist(string email)
+        {
+            var emailExist = await _userQuery.ExistEmail(email);
+
+            if (emailExist != null)
+            {
+                throw new InvalidEmailException("El correo electrónico ingresado ya está registrado.");
+            }
+        }
+    }
+}

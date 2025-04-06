@@ -10,5 +10,6 @@ namespace Application.Interfaces.IQuery
     public interface IUserQuery
     {        
         Task<User> GetUserById(int id);
+        Task<User> ExistEmail(string email);
     }
 }

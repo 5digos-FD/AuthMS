@@ -11,10 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\ICommand\" />
-    <Folder Include="Interfaces\IServices\IUserServices\" />
-    <Folder Include="UseCase\UserServices\" />
-    <Folder Include="Validators\" />
     <Folder Include="UseCase\AuthServices\" />
   </ItemGroup>
 
