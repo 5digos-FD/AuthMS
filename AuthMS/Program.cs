@@ -11,6 +11,8 @@ using Infrastructure.Query;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using Application.Interfaces.IServices.ICryptographyService;
+using Application.UseCase.CryptographyService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +42,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 // Services
 builder.Services.AddScoped<IUserPostServices, UserPostServices>();
 builder.Services.AddScoped<IUserPutServices, UserPutServices>();
+builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();

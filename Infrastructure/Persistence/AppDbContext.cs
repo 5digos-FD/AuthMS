@@ -53,7 +53,7 @@ namespace Infrastructure.Persistence
                     .IsRequired();
 
                 entity.Property(u => u.Password)
-                    .HasMaxLength(25)
+                    .HasMaxLength(255)
                     .HasColumnType("varchar")
                     .IsRequired();
 

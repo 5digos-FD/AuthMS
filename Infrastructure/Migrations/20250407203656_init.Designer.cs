@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250403142114_init")]
+    [Migration("20250407203656_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -127,7 +127,7 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasMaxLength(25)
+                        .HasMaxLength(255)
                         .HasColumnType("varchar");
 
                     b.Property<string>("Role")

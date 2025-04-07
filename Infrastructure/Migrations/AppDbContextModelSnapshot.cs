@@ -124,7 +124,7 @@ namespace Infrastructure.Migrations
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasMaxLength(25)
+                        .HasMaxLength(255)
                         .HasColumnType("varchar");
 
                     b.Property<string>("Role")

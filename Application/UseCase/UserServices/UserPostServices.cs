@@ -3,6 +3,7 @@ using Application.Dtos.Response;
 using Application.Exceptions;
 using Application.Interfaces.ICommand;
 using Application.Interfaces.IQuery;
+using Application.Interfaces.IServices.ICryptographyService;
 using Application.Interfaces.IServices.IUserServices;
 using Domain.Entities;
 using System;
@@ -17,16 +18,19 @@ namespace Application.UseCase.UserServices
     {
         private readonly IUserQuery _userQuery;
         private readonly IUserCommand _userCommand;
+        private readonly ICryptographyService _cryptographyService;
 
-        public UserPostServices(IUserQuery userQuery, IUserCommand userCommand)
+        public UserPostServices(IUserQuery userQuery, IUserCommand userCommand, ICryptographyService cryptographyService)
         {
             _userQuery = userQuery;
             _userCommand = userCommand;
+            _cryptographyService = cryptographyService;
         }
 
         public async Task<UserResponse> Register(UserRequest request)
         {
-            await CheckEmailExist(request.Email);            
+            await CheckEmailExist(request.Email);
+            var hashedPassword = await _cryptographyService.HashPassword(request.Password);
 
             var user = new User
             {
@@ -36,7 +40,7 @@ namespace Application.UseCase.UserServices
                 LastName = request.LastName,
                 Email = request.Email,
                 Dni = request.Dni,
-                Password = request.Password,
+                Password = hashedPassword,
                 ImageUrl = "https://icons.veryicon.com/png/o/internet--web/prejudice/user-128.png",
             };            
 
@@ -58,7 +62,7 @@ namespace Application.UseCase.UserServices
         {
             var emailExist = await _userQuery.ExistEmail(email);
 
-            if (emailExist != null)
+            if (emailExist)
             {
                 throw new InvalidEmailException("El correo electrónico ingresado ya está registrado.");
             }
