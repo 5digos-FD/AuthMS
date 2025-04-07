@@ -39,6 +39,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 
 // Services
 builder.Services.AddScoped<IUserPostServices, UserPostServices>();
+builder.Services.AddScoped<IUserPutServices, UserPutServices>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
