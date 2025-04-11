@@ -15,11 +15,13 @@ namespace AuthMS.Controllers
     {
         private readonly IUserPostServices _userPostService;
         private readonly IUserPutServices _userPutService;
+        private readonly IUserPatchServices _userPatchService;
 
-        public UserController(IUserPostServices userPostService, IUserPutServices userPutService)
+        public UserController(IUserPostServices userPostService, IUserPutServices userPutService, IUserPatchServices userPatchService)
         {
             _userPostService = userPostService;
             _userPutService = userPutService;
+            _userPatchService = userPatchService;
         }
 
         /// <summary>
@@ -67,6 +69,27 @@ namespace AuthMS.Controllers
             catch (ValidationException ex)
             {
                 return BadRequest(new ApiError { Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Remove the image of a user with the specified Id.
+        /// </summary>
+        /// <param name="Id"> The unique identifier of the user whose image is to be removed.</param>
+        /// <response code="200">Success</response> 
+        [HttpPatch("RemoveImage/{Id}")]
+        [ProducesResponseType(statusCode: 200, type: typeof(UserResponse))]
+        [ProducesResponseType(statusCode: 400, type: typeof(ApiError))]
+        public async Task<IActionResult> RemoveUserImage(int Id)
+        {
+            try
+            {
+                var result = await _userPatchService.RemoveUserImage(Id);
+                return new JsonResult(result) { StatusCode = 200 };
             }
             catch (Exception ex)
             {

@@ -23,13 +23,13 @@ namespace Application.UseCase.UserServices
             _userCommand = userCommand;
         }
 
-        public async Task<UserResponse> UpdateUser(int id, UserUpdateRequest request)
+        public async Task<UserResponse> UpdateUser(int Id, UserUpdateRequest request)
         {
-            var user = await _userQuery.GetUserById(id);
+            var user = await _userQuery.GetUserById(Id);
 
             if (user == null)
             {
-                throw new NotFoundException("No se encontró ningún usuario con el ID  " + id);
+                throw new NotFoundException("No se encontró ningún usuario con el ID  " + Id);
             }
             
             if (user.Email != request.Email)
