@@ -22,7 +22,7 @@ namespace Application.UseCase.UserServices
             _userCommand = userCommand;
         }
 
-        public async Task<UserResponse> RemoveUserImage(int Id)
+        public async Task<GenericResponse> RemoveUserImage(int Id)
         {
             var user = await _userQuery.GetUserById(Id);
 
@@ -35,16 +35,8 @@ namespace Application.UseCase.UserServices
 
             await _userCommand.Update(user);
 
-            return new UserResponse
-            {
-                UserId = user.UserId,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                Email = user.Email,
-                Dni = user.Dni,
-                ImageUrl = user.ImageUrl,
-                Role = user.Role
-            };
+            return new GenericResponse { Message = "¡Tu foto de perfil ha sido eliminada exitosamente!" };
+
         }
     }
 }

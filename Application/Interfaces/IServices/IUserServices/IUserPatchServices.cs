@@ -9,6 +9,6 @@ namespace Application.Interfaces.IServices.IUserServices
 {
     public interface IUserPatchServices
     {
-        Task<UserResponse> RemoveUserImage(int Id);
+        Task<GenericResponse> RemoveUserImage(int Id);
     }
 }

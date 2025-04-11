@@ -1,0 +1,44 @@
+﻿using Application.Dtos.Request;
+using Application.Dtos.Response;
+using Application.Interfaces.IServices.IAuthServices;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AuthMS.Controllers
+{
+    [Route("api/v1/[controller]")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        private readonly IPasswordResetService _passwordResetService;
+
+        public AuthController(IPasswordResetService passwordResetService)
+        {
+            _passwordResetService = passwordResetService;
+        }
+
+
+        /// <summary>
+        /// Change the password of the authenticated user.
+        /// </summary> 
+        /// <param name="request">The request object containing the current and new password.</param>
+        /// <response code="200">Success</response> 
+        //[Authorize]
+        [HttpPost("ChangePassword")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> ChangePassword(PasswordChangeRequest request)
+        {
+            try
+            {
+                var result = await _passwordResetService.ChangePassword(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+    }
+}

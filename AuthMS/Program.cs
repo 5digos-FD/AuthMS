@@ -13,6 +13,8 @@ using Microsoft.OpenApi.Models;
 using System.Reflection;
 using Application.Interfaces.IServices.ICryptographyService;
 using Application.UseCase.CryptographyService;
+using Application.Interfaces.IServices.IAuthServices;
+using Application.UseCase.AuthServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +46,7 @@ builder.Services.AddScoped<IUserPostServices, UserPostServices>();
 builder.Services.AddScoped<IUserPutServices, UserPutServices>();
 builder.Services.AddScoped<IUserPatchServices, UserPatchServices>();
 builder.Services.AddScoped<ICryptographyService, CryptographyService>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();

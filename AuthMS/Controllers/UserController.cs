@@ -82,8 +82,8 @@ namespace AuthMS.Controllers
         /// <param name="Id"> The unique identifier of the user whose image is to be removed.</param>
         /// <response code="200">Success</response> 
         [HttpPatch("RemoveImage/{Id}")]
-        [ProducesResponseType(statusCode: 200, type: typeof(UserResponse))]
-        [ProducesResponseType(statusCode: 400, type: typeof(ApiError))]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
         public async Task<IActionResult> RemoveUserImage(int Id)
         {
             try
