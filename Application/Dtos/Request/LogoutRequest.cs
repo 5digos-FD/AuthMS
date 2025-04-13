@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Application.Dtos.Request
 {
-    public class SignOutRequest
+    public class LogoutRequest
     {
         public string RefreshToken { get; set; }
     }

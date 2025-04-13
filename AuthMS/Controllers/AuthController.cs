@@ -15,11 +15,13 @@ namespace AuthMS.Controllers
     {
         private readonly IPasswordResetService _passwordResetService;
         private readonly ILoginService _loginService;
+        private readonly ILogoutService _logoutService;
 
-        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService)
+        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService, ILogoutService logoutService)
         {
             _passwordResetService = passwordResetService;
             _loginService = loginService;
+            _logoutService = logoutService;
         }
 
 
@@ -38,6 +40,29 @@ namespace AuthMS.Controllers
             try
             {
                 var result = await _loginService.Login(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+
+        /// <summary>
+        /// Logout the user by invalidating the refresh token.
+        /// </summary>
+        /// <param name="request"> The request object containing the refresh token.</param>
+        /// <response code="200">Success</response>
+        [Authorize]
+        [HttpPost("Logout")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> Logout(LogoutRequest request)
+        {
+            try
+            {
+                var result = await _logoutService.Logout(request);
                 return new JsonResult(result) { StatusCode = 200 };
             }
             catch (Exception ex)

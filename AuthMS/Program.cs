@@ -34,7 +34,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "AuthMicroservice", Version = "1.0" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "AuthMS", Version = "1.0" });
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     options.IncludeXmlComments(xmlPath);
@@ -54,12 +54,14 @@ builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IAuthTokenService, JwtService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<ILogoutService, LogoutService>();
 builder.Services.AddSingleton<ITimeProvider, ArgentinaTimeProvider>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
 builder.Services.AddScoped<IUserQuery, UserQuery>();
 builder.Services.AddScoped<IRefreshTokenCommand, RefreshTokenCommand>();
+builder.Services.AddScoped<IRefreshTokenQuery, RefreshTokenQuery>();
 
 //validators
 builder.Services.AddValidatorsFromAssembly(typeof(UserRequestValidator).Assembly);
