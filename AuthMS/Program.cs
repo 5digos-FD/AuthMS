@@ -56,6 +56,7 @@ builder.Services.AddScoped<IAuthTokenService, JwtService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ILogoutService, LogoutService>();
 builder.Services.AddSingleton<ITimeProvider, ArgentinaTimeProvider>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();

@@ -18,9 +18,9 @@ namespace Infrastructure.Command
             _context = context;
         }
 
-        public async Task Insert(RefreshToken refreshToken)
+        public async Task Insert(RefreshToken token)
         {
-            _context.RefreshTokens.AddAsync(refreshToken);
+            _context.RefreshTokens.AddAsync(token);
 
             await _context.SaveChangesAsync();
         }
@@ -28,6 +28,14 @@ namespace Infrastructure.Command
         public async Task Delete(RefreshToken refreshToken)
         {
             _context.RefreshTokens.Remove(refreshToken);
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task RotateRefreshToken(RefreshToken oldRefreshToken, RefreshToken newRefreshToken)
+        {
+            _context.RefreshTokens.Remove(oldRefreshToken);
+            _context.RefreshTokens.Add(newRefreshToken);
 
             await _context.SaveChangesAsync();
         }

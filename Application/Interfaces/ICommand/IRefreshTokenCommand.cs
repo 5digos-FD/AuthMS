@@ -9,7 +9,8 @@ namespace Application.Interfaces.ICommand
 {
     public interface IRefreshTokenCommand
     {
-        Task Insert(RefreshToken refreshToken);
+        Task RotateRefreshToken(RefreshToken oldRefreshToken, RefreshToken newRefreshToken);
         Task Delete(RefreshToken refreshToken);
+        Task Insert(RefreshToken token);
     }
 }

@@ -16,12 +16,14 @@ namespace AuthMS.Controllers
         private readonly IPasswordResetService _passwordResetService;
         private readonly ILoginService _loginService;
         private readonly ILogoutService _logoutService;
+        private readonly IRefreshTokenService _refreshTokenService;
 
-        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService, ILogoutService logoutService)
+        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService, ILogoutService logoutService, IRefreshTokenService refreshTokenService)
         {
             _passwordResetService = passwordResetService;
             _loginService = loginService;
             _logoutService = logoutService;
+            _refreshTokenService = refreshTokenService;
         }
 
 
@@ -63,6 +65,30 @@ namespace AuthMS.Controllers
             try
             {
                 var result = await _logoutService.Logout(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+
+
+        /// <summary>
+        /// Refresh the access token using the refresh token.
+        /// </summary>
+        /// <param name="request"> The request object containing the refresh token.</param>
+        /// <response code="200">Success</response>
+        [AllowAnonymous]
+        [HttpPost("RefreshToken")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> RefreshToken(RefreshTokenRequest request)
+        {
+            try
+            {
+                var result = await _refreshTokenService.RefreshAccessToken(request);
                 return new JsonResult(result) { StatusCode = 200 };
             }
             catch (Exception ex)
