@@ -3,6 +3,7 @@ using Application.Dtos.Response;
 using Application.Exceptions;
 using Application.Interfaces.ICommand;
 using Application.Interfaces.IQuery;
+using Application.Interfaces.IServices;
 using Application.Interfaces.IServices.IAuthServices;
 using Application.Interfaces.IServices.ICryptographyService;
 using Domain.Entities;
@@ -25,14 +26,16 @@ namespace Application.UseCase.AuthServices
         private readonly int _maxFailedAccessAttempts;
         private readonly int _lockoutDurationMinutes;
         private readonly int _lifeTimeInMinutes;
+        private readonly ITimeProvider _timeProvider;
 
-        public LoginService(ICryptographyService cryptographyService, IAuthTokenService authTokenService, IUserQuery userQuery, IUserCommand userCommand, IRefreshTokenCommand refreshTokenCommand, IConfiguration configuration)
+        public LoginService(ICryptographyService cryptographyService, IAuthTokenService authTokenService, IUserQuery userQuery, IUserCommand userCommand, IRefreshTokenCommand refreshTokenCommand, IConfiguration configuration, ITimeProvider timeProvider)
         {
             _cryptographyService = cryptographyService;
             _authTokenService = authTokenService;            
             _userQuery = userQuery;
             _userCommand = userCommand;
             _refreshTokenCommand = refreshTokenCommand;
+            _timeProvider = timeProvider;
             _maxFailedAccessAttempts = configuration.GetValue<int>("LockoutSettings:MaxFailedAccessAttempts", 5);
             _lockoutDurationMinutes = configuration.GetValue<int>("LockoutSettings:LockoutDurationMinutes", 15);
             _lifeTimeInMinutes = configuration.GetValue<int>("RefreshTokenSettings:LifeTimeInMinutes", 60);
@@ -40,6 +43,7 @@ namespace Application.UseCase.AuthServices
 
         public async Task<LoginResponse> Login(LoginRequest request)
         {
+            var now = _timeProvider.Now;
             var user = await _userQuery.GetUserByEmail(request.Email);
 
             if (user == null)
@@ -52,10 +56,10 @@ namespace Application.UseCase.AuthServices
                 throw new InactiveUserException("La cuenta de usuario está inactiva. Por favor, contacte con soporte.");
             }
 
-            if (user.LockoutEndDate.HasValue && user.LockoutEndDate.Value > DateTime.UtcNow)
+            if (user.LockoutEndDate.HasValue && user.LockoutEndDate.Value > now)
             {
-
-                throw new InvalidValueException($"La cuenta se encuentra temporalmente bloqueada hasta {user.LockoutEndDate.Value}.");
+                var minutesLeft = Math.Ceiling((user.LockoutEndDate.Value - now).TotalMinutes);
+                throw new InvalidValueException($"La cuenta se encuentra temporalmente bloqueada por {minutesLeft} minutos.");
             }
 
             var passwordCorrect = await _cryptographyService.VerifyPassword(user.Password, request.Password);
@@ -67,7 +71,7 @@ namespace Application.UseCase.AuthServices
 
                 if (user.AccessFailedCount >= _maxFailedAccessAttempts)
                 {
-                    user.LockoutEndDate = DateTime.UtcNow.AddMinutes(_lockoutDurationMinutes);
+                    user.LockoutEndDate = now.AddMinutes(_lockoutDurationMinutes);
                 }
 
                 await _userCommand.Update(user);
@@ -84,11 +88,11 @@ namespace Application.UseCase.AuthServices
             var refreshToken = new RefreshToken
             {
                 Token = await _authTokenService.GenerateRefreshToken(),
-                CreateDate = DateTime.UtcNow,
-                ExpireDate = DateTime.UtcNow.AddMinutes(_lifeTimeInMinutes),
+                CreateDate = now,
+                ExpireDate = now.AddMinutes(_lifeTimeInMinutes),
                 UserId = user.UserId,
                 IsActive = true,
-                LastUsed = DateTime.UtcNow
+                LastUsed = now
             };
 
             await _refreshTokenCommand.Insert(refreshToken);

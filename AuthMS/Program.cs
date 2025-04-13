@@ -19,6 +19,7 @@ using Infrastructure.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Application.Interfaces.IServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +54,7 @@ builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IAuthTokenService, JwtService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddSingleton<ITimeProvider, ArgentinaTimeProvider>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
