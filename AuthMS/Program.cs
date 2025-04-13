@@ -15,6 +15,10 @@ using Application.Interfaces.IServices.ICryptographyService;
 using Application.UseCase.CryptographyService;
 using Application.Interfaces.IServices.IAuthServices;
 using Application.UseCase.AuthServices;
+using Infrastructure.Service;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +51,7 @@ builder.Services.AddScoped<IUserPutServices, UserPutServices>();
 builder.Services.AddScoped<IUserPatchServices, UserPatchServices>();
 builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
+builder.Services.AddScoped<IAuthTokenService, JwtService>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
@@ -55,6 +60,33 @@ builder.Services.AddScoped<IUserQuery, UserQuery>();
 //validators
 builder.Services.AddValidatorsFromAssembly(typeof(UserRequestValidator).Assembly);
 builder.Services.AddFluentValidationAutoValidation();
+
+//TokenConfiguration
+var jwtKey = builder.Configuration["JwtSettings:key"];
+
+if (string.IsNullOrEmpty(jwtKey))
+{
+    throw new Exception("No se encontró 'JwtSettings:key'. Configúralo en User Secrets o Variables de Entorno.");
+}
+
+builder.Services.AddAuthentication(config =>
+{
+    config.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    config.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+}).AddJwtBearer(config =>
+{
+    config.RequireHttpsMetadata = false;
+    config.SaveToken = true;
+    config.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.Zero,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+    };
+});
 
 //Obtener informacion del claim dentro del service
 
