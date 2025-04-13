@@ -21,8 +21,8 @@ namespace Application.Validators
                 .MinimumLength(1).WithMessage("El apellido del usuario debe tener al menos 1 carácter.");
 
             RuleFor(u => u.Email)
-                .NotEmpty().WithMessage("El correo electrónico es obligatorio.")
-                .EmailAddress().WithMessage("El correo electrónico no es válido.");
+                .NotEmpty().WithMessage("El email es obligatorio.")
+                .EmailAddress().WithMessage("El email no es válido.");
 
             RuleFor(u => u.Dni)
                 .NotEmpty().WithMessage("El DNI es obligatorio.")

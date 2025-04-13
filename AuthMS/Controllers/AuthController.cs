@@ -1,6 +1,8 @@
 ﻿using Application.Dtos.Request;
 using Application.Dtos.Response;
+using Application.Exceptions;
 using Application.Interfaces.IServices.IAuthServices;
+using Application.UseCase.AuthServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +14,36 @@ namespace AuthMS.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IPasswordResetService _passwordResetService;
+        private readonly ILoginService _loginService;
 
-        public AuthController(IPasswordResetService passwordResetService)
+        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService)
         {
             _passwordResetService = passwordResetService;
+            _loginService = loginService;
+        }
+
+
+
+        /// <summary>
+        /// Login the user with email and password.
+        /// </summary>
+        /// <param name="request"> The request object containing the email and password.</param>
+        /// <response code="200">Success</response>
+        [AllowAnonymous]
+        [HttpPost("Login")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> Login(LoginRequest request)
+        {
+            try
+            {
+                var result = await _loginService.Login(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
         }
 
 
@@ -24,7 +52,7 @@ namespace AuthMS.Controllers
         /// </summary> 
         /// <param name="request">The request object containing the current and new password.</param>
         /// <response code="200">Success</response> 
-        //[Authorize]
+        [Authorize]
         [HttpPost("ChangePassword")]
         [ProducesResponseType(typeof(GenericResponse), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]

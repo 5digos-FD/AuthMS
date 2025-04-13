@@ -29,6 +29,7 @@ namespace AuthMS.Controllers
         /// </summary> 
         /// <param name="request">The details of the user to be created.</param>
         /// <response code="201">Success</response>
+        [AllowAnonymous]
         [HttpPost]
         [ProducesResponseType(typeof(UserResponse), 201)]
         [ProducesResponseType(typeof(ApiError), 400)]
@@ -54,7 +55,8 @@ namespace AuthMS.Controllers
         /// </summary>
         /// <param name="Id">The unique identifier of the user to be updated.</param>
         /// <param name="request">The updated details of the user.</param>
-        /// <response code="200">Success</response>         
+        /// <response code="200">Success</response>
+        [Authorize]
         [HttpPut("{Id}")]
         [ProducesResponseType(typeof(UserResponse), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]
@@ -81,6 +83,7 @@ namespace AuthMS.Controllers
         /// </summary>
         /// <param name="Id"> The unique identifier of the user whose image is to be removed.</param>
         /// <response code="200">Success</response> 
+        [Authorize]
         [HttpPatch("RemoveImage/{Id}")]
         [ProducesResponseType(typeof(GenericResponse), 200)]
         [ProducesResponseType(typeof(ApiError), 400)]

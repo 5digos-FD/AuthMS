@@ -52,10 +52,12 @@ builder.Services.AddScoped<IUserPatchServices, UserPatchServices>();
 builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IAuthTokenService, JwtService>();
+builder.Services.AddScoped<ILoginService, LoginService>();
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
 builder.Services.AddScoped<IUserQuery, UserQuery>();
+builder.Services.AddScoped<IRefreshTokenCommand, RefreshTokenCommand>();
 
 //validators
 builder.Services.AddValidatorsFromAssembly(typeof(UserRequestValidator).Assembly);
@@ -132,7 +134,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-//app.UseAuthentication();
+app.UseAuthentication();
 
 app.UseAuthorization();
 

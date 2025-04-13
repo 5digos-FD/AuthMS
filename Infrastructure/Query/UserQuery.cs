@@ -35,5 +35,11 @@ namespace Infrastructure.Query
             return result;
         }
 
+        public async Task<User> GetUserByEmail(string email)
+        {
+            var result = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+
+            return result;
+        }
     }
 }
