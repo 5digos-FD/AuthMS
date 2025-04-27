@@ -119,5 +119,50 @@ namespace AuthMS.Controllers
                 return BadRequest(new ApiError { Message = ex.Message });
             }
         }
+
+
+        /// <summary>
+        /// Sends a password reset code to the specified email.
+        /// </summary> 
+        /// <param name="request"> The request object containing the email.</param>
+        /// <response code="200">Success</response>
+        [AllowAnonymous]
+        [HttpPost("PasswordResetRequest")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> PasswordResetRequest(PasswordResetRequest request)
+        {
+            try
+            {
+                var result = await _passwordResetService.GenerateResetCode(request.Email);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Confirms the password reset by validating the provided reset code and updating the user's password.
+        /// </summary>
+        /// <param name="request"> The request object containing the email, reset code, and new password.</param>
+        /// <response code="200">Success</response>
+        [AllowAnonymous]
+        [HttpPost("PasswordResetConfirm")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> PasswordResetConfirm(PasswordResetConfirmRequest request)
+        {
+            try
+            {
+                var result = await _passwordResetService.ValidateResetCode(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
     }
 }

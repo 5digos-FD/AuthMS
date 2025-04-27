@@ -57,12 +57,17 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ILogoutService, LogoutService>();
 builder.Services.AddSingleton<ITimeProvider, ArgentinaTimeProvider>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddSingleton<IResetCodeGenerator, ResetCodeGenerator>();
+
 
 //CQRS
 builder.Services.AddScoped<IUserCommand, UserCommand>();
 builder.Services.AddScoped<IUserQuery, UserQuery>();
 builder.Services.AddScoped<IRefreshTokenCommand, RefreshTokenCommand>();
 builder.Services.AddScoped<IRefreshTokenQuery, RefreshTokenQuery>();
+builder.Services.AddScoped<IPasswordResetCommand, PasswordResetCommand>();
+builder.Services.AddScoped<IPasswordResetQuery, PasswordResetQuery>();
 
 //validators
 builder.Services.AddValidatorsFromAssembly(typeof(UserRequestValidator).Assembly);

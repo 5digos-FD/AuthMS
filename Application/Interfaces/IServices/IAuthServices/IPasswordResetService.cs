@@ -11,5 +11,7 @@ namespace Application.Interfaces.IServices.IAuthServices
     public interface IPasswordResetService
     {
         Task<GenericResponse> ChangePassword(PasswordChangeRequest request);
+        Task<GenericResponse> GenerateResetCode(string email);
+        Task<GenericResponse> ValidateResetCode(PasswordResetConfirmRequest request);
     }
 }
