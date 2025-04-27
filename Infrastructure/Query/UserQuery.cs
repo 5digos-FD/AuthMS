@@ -17,8 +17,7 @@ namespace Infrastructure.Query
         public UserQuery(AppDbContext context) 
         {
             _context = context;
-        }
-               
+        }               
 
         public async Task<User> GetUserById(int id)
         {

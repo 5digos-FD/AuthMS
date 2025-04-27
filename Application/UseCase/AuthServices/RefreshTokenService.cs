@@ -49,19 +49,16 @@ namespace Application.UseCase.AuthServices
                 await _refreshTokenCommand.Delete(refreshToken);
                 throw new InvalidRefreshTokenException("El Refresh Token ha expirado.");
             }
-
-            //Verificar si superó la inactividad
+                        
             var lastUsedAgo = now - refreshToken.LastUsed;
             if (lastUsedAgo.TotalMinutes > _idleTimeoutMinutes)
-            {
-                // Ha estado inactivo más de X minutos
+            {               
                 await _refreshTokenCommand.Delete(refreshToken);
                 throw new InvalidRefreshTokenException("El Refresh Token ha expirado debido a inactividad");
             }
 
             refreshToken.LastUsed = now;
-
-            //Traigo al usuario asociado al token para generarle un nuevo Acess Token 
+            
             var user = await _userQuery.GetUserById(refreshToken.UserId);
 
             if (user == null)
@@ -70,8 +67,7 @@ namespace Application.UseCase.AuthServices
             }
 
             var accessToken = await _authTokenService.GenerateAccessToken(user);
-
-            //Roto el refreshToken Antiguo
+                        
             var newRefreshToken = new RefreshToken
             {
                 Token = await _authTokenService.GenerateRefreshToken(),

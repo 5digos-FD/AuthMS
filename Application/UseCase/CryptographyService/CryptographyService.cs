@@ -19,8 +19,7 @@ namespace Application.UseCase.CryptographyService
         private readonly int _iterations;
 
         public CryptographyService(IConfiguration configuration)
-        {
-            // Lee desde config o asigna valores por defecto
+        {            
             _saltSize = configuration.GetValue<int>("SaltSettings:SaltSize", 16);
             _hashSize = configuration.GetValue<int>("SaltSettings:HashSize", 32);
             _degreeOfParallelism = configuration.GetValue<int>("Argon2Settings:DegreeOfParallelism", 8);
@@ -53,26 +52,21 @@ namespace Application.UseCase.CryptographyService
 
                 return argon2.GetBytes(_hashSize);
             });
-
-            // Concatenar salt y hash en una sola cadena
+            
             var combinedHash = $"{salt}.{Convert.ToBase64String(hash)}";
             return combinedHash;
         }
 
         public async Task<bool> VerifyPassword(string hashedPassword, string password)
-        {
-            // Separar la sal y el hash almacenado
+        {            
             var parts = hashedPassword.Split('.');
             if (parts.Length != 2)
                 throw new FormatException("El formato del hash almacenado es incorrecto.");
 
             var salt = parts[0];
-            var storedPasswordHash = parts[1];
-
-            // Convertir la sal de base64 a bytes
+            var storedPasswordHash = parts[1];            
             byte[] saltBytes = Convert.FromBase64String(salt);
-
-            // Calcular el hash en un hilo separado usando Task.Run
+            
             var hash = await Task.Run(() =>
             {
                 using var argon2 = new Argon2i(Encoding.UTF8.GetBytes(password))
@@ -86,9 +80,7 @@ namespace Application.UseCase.CryptographyService
                 return argon2.GetBytes(_hashSize);
             });
 
-            var enteredPasswordHash = Convert.ToBase64String(hash);
-
-            // Convertir los hashes almacenado y generado a bytes para realizar una comparación segura en tiempo constante.
+            var enteredPasswordHash = Convert.ToBase64String(hash);            
             var storedBytes = Convert.FromBase64String(storedPasswordHash);
             var enteredBytes = Convert.FromBase64String(enteredPasswordHash);
             bool isValid = CryptographicOperations.FixedTimeEquals(storedBytes, enteredBytes);

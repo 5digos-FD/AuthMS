@@ -108,15 +108,13 @@ namespace Application.UseCase.AuthServices
         {
             var token = await _passwordResetQuery.GetByEmailAndCode(request.Email, request.ResetCode);
             if (token == null || token.Expiration < DateTime.Now)
-            {
-                //return false; // El código no es válido o ha expirado
+            {                
                 throw new BadRequestException("El código no es válido o ha expirado.");
             }
 
             var user = await _userQuery.GetUserByEmail(request.Email);
             if (user == null)
-            {
-                //return false; // El usuario no existe
+            {                
                 throw new NotFoundException("El usuario no existe.");
             }
             
