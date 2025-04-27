@@ -9,5 +9,6 @@ namespace Application.Interfaces.IServices.IAuthServices
     public interface IEmailService
     {
         Task SendPasswordResetEmail(string email, string resetCode);
+        Task SendEmailVerification(string email, string verificationCode);
     }
 }

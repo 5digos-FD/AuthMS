@@ -3,6 +3,7 @@ using Application.Dtos.Response;
 using Application.Exceptions;
 using Application.Interfaces.ICommand;
 using Application.Interfaces.IQuery;
+using Application.Interfaces.IServices.IAuthServices;
 using Application.Interfaces.IServices.ICryptographyService;
 using Application.Interfaces.IServices.IUserServices;
 using Domain.Entities;
@@ -19,12 +20,19 @@ namespace Application.UseCase.UserServices
         private readonly IUserQuery _userQuery;
         private readonly IUserCommand _userCommand;
         private readonly ICryptographyService _cryptographyService;
+        private readonly IEmailVerificationService _emailVerificationService;
 
-        public UserPostServices(IUserQuery userQuery, IUserCommand userCommand, ICryptographyService cryptographyService)
+        public UserPostServices(
+            IUserQuery userQuery, 
+            IUserCommand userCommand, 
+            ICryptographyService cryptographyService, 
+            IEmailVerificationService emailVerificationService
+        )
         {
             _userQuery = userQuery;
             _userCommand = userCommand;
             _cryptographyService = cryptographyService;
+            _emailVerificationService = emailVerificationService;
         }
 
         public async Task<UserResponse> Register(UserRequest request)
@@ -35,7 +43,7 @@ namespace Application.UseCase.UserServices
             var user = new User
             {
                 Role = UserRoles.User,
-                IsActive = true,
+                IsActive = false,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 Email = request.Email,
@@ -45,6 +53,7 @@ namespace Application.UseCase.UserServices
             };            
 
             await _userCommand.Insert(user);
+            await _emailVerificationService.SendVerificationEmail(user.Email);
 
             return new UserResponse
             {

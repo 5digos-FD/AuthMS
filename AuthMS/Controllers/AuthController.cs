@@ -17,13 +17,21 @@ namespace AuthMS.Controllers
         private readonly ILoginService _loginService;
         private readonly ILogoutService _logoutService;
         private readonly IRefreshTokenService _refreshTokenService;
+        private readonly IEmailVerificationService _emailVerificationService;
 
-        public AuthController(IPasswordResetService passwordResetService, ILoginService loginService, ILogoutService logoutService, IRefreshTokenService refreshTokenService)
+        public AuthController(
+            IPasswordResetService passwordResetService, 
+            ILoginService loginService, 
+            ILogoutService logoutService, 
+            IRefreshTokenService refreshTokenService, 
+            IEmailVerificationService emailVerificationService
+        )
         {
             _passwordResetService = passwordResetService;
             _loginService = loginService;
             _logoutService = logoutService;
             _refreshTokenService = refreshTokenService;
+            _emailVerificationService = emailVerificationService;
         }
 
 
@@ -164,5 +172,52 @@ namespace AuthMS.Controllers
                 return BadRequest(new ApiError { Message = ex.Message });
             }
         }
+
+
+        /// <summary>
+        /// Verifies the account by validating the email verification code.
+        /// </summary>
+        /// <param name="request">The request object containing the email and verification code.</param>
+        /// <response code="200">Success</response>        
+        [AllowAnonymous]
+        [HttpPost("VerifyEmail")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> VerifyEmail(EmailVerificationRequest request)
+        {
+            try
+            {
+                var result = await _emailVerificationService.ValidateVerificationCode(request);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Resends the email verification code.
+        /// </summary>
+        /// <param name="request">The request object containing the email.</param>
+        /// <response code="200">Success</response>
+        [AllowAnonymous]
+        [HttpPost("ResendVerificationEmail")]
+        [ProducesResponseType(typeof(GenericResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        public async Task<IActionResult> ResendVerificationEmail(EmailResendVerificationRequest request)
+        {
+            try
+            {
+                // Suponiendo que tienes un método en el servicio de verificación para enviar el email
+                var result = await _emailVerificationService.SendVerificationEmail(request.Email);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
     }
 }

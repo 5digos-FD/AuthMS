@@ -55,5 +55,27 @@ namespace Application.UseCase.AuthServices
                 }
             }
         }
+
+        public async Task SendEmailVerification(string email, string verificationCode)
+        {
+            string subject = "Rentify | Verificación";
+            string body = $"Bienvenido, para activar tu cuenta, ingresa el siguiente código de verificación: {verificationCode}";
+
+            using (var smtpClient = new SmtpClient(_smtpServer, _smtpPort))
+            {
+                smtpClient.Credentials = new NetworkCredential(_senderEmail, _senderPassword);
+                smtpClient.EnableSsl = true;
+
+                var mailMessage = new MailMessage(_senderEmail, email, subject, body);
+                try
+                {
+                    await smtpClient.SendMailAsync(mailMessage);
+                }
+                catch (SmtpException ex)
+                {
+                    throw new Exception("Error al enviar el correo electrónico", ex);
+                }
+            }
+        }
     }
 }

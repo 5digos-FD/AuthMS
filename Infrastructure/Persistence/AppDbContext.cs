@@ -13,6 +13,7 @@ namespace Infrastructure.Persistence
         public DbSet<User> Users { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+        public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -96,6 +97,25 @@ namespace Infrastructure.Persistence
                 entity.HasOne(r => r.User)
                 .WithMany(u => u.RefreshTokens)
                 .HasForeignKey(r => r.UserId);
+            });
+
+            modelBuilder.Entity<EmailVerificationToken>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id)
+                      .ValueGeneratedOnAdd();
+
+                entity.Property(e => e.Email)
+                      .HasMaxLength(255)
+                      .HasColumnType("varchar")
+                      .IsRequired();
+
+                entity.Property(e => e.Token)
+                      .HasColumnType("varchar(max)")
+                      .IsRequired();
+
+                entity.Property(e => e.Expiration)
+                      .IsRequired();
             });
         }
     }
