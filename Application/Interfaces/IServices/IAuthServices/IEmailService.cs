@@ -10,5 +10,6 @@ namespace Application.Interfaces.IServices.IAuthServices
     {
         Task SendPasswordResetEmail(string email, string resetCode);
         Task SendEmailVerification(string email, string verificationCode);
+        Task SendCustomNotification(string email, string message);
     }
 }

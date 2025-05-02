@@ -14,6 +14,7 @@ namespace Infrastructure.Persistence
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -97,6 +98,7 @@ namespace Infrastructure.Persistence
                 entity.HasOne(r => r.User)
                 .WithMany(u => u.RefreshTokens)
                 .HasForeignKey(r => r.UserId);
+                
             });
 
             modelBuilder.Entity<EmailVerificationToken>(entity =>
@@ -116,6 +118,22 @@ namespace Infrastructure.Persistence
 
                 entity.Property(e => e.Expiration)
                       .IsRequired();
+            });
+
+            modelBuilder.Entity<Notification>(b =>
+            {
+                b.ToTable("Notifications");
+                b.HasKey(x => x.NotificationId);
+                b.HasOne(x => x.User)
+                    .WithMany(x => x.Notifications)
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Property(x => x.Type).HasConversion<string>();
+                b.Property(x => x.Status).HasConversion<string>();
+                b.Property(x => x.Payload).HasColumnType("NVARCHAR(MAX)");
+                b.Property(x => x.CreatedAt).IsRequired();
+                b.Property(x => x.SentAt).IsRequired(false);
             });
         }
     }

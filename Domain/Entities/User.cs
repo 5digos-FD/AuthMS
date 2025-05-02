@@ -21,5 +21,7 @@ namespace Domain.Entities
         public DateTime? LockoutEndDate { get; set; }       // Fecha/hora de desbloqueo
 
         public ICollection<RefreshToken> RefreshTokens { get; set; }
+        public ICollection<Notification> Notifications { get; set; }
+
     }
 }

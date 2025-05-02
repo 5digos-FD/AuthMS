@@ -30,52 +30,50 @@ namespace Application.UseCase.AuthServices
                 throw new Exception("Falta 'EmailSettings:SenderPassword' en User Secrets o config.");
             }
         }
+        
 
         public async Task SendPasswordResetEmail(string email, string resetCode)
         {
-
-            string subject = "Rentify | Código de restablecimiento de contraseña";
-            string body = $"Se ha solicitado el restablecimiento de su contraseña. En caso de no haber sido usted, desestime este mail. \n \n Su código para restablecer la contraseña es: {resetCode}";
-
-            using (var smtpClient = new SmtpClient(_smtpServer, _smtpPort))
-            {
-                smtpClient.Credentials = new NetworkCredential(_senderEmail, _senderPassword);
-                smtpClient.EnableSsl = true;
-
-                var mailMessage = new MailMessage(_senderEmail, email, subject, body);
-
-                try
-                {
-                    await smtpClient.SendMailAsync(mailMessage);
-                }
-                catch (SmtpException ex)
-                {
-
-                    throw new Exception("Error al enviar el correo electrónico", ex);
-                }
-            }
+            await SendEmailAsync(email,
+                "Rentify | Restablecimiento de contraseña",
+                $"Tu código de restablecimiento es: {resetCode}");
         }
 
         public async Task SendEmailVerification(string email, string verificationCode)
         {
-            string subject = "Rentify | Verificación";
-            string body = $"Bienvenido, para activar tu cuenta, ingresa el siguiente código de verificación: {verificationCode}";
+            await SendEmailAsync(email,
+                "Rentify | Verificación de cuenta",
+                $"Tu código de verificación es: {verificationCode}");
+        }
 
-            using (var smtpClient = new SmtpClient(_smtpServer, _smtpPort))
+        public async Task SendCustomNotification(string email, string message)
+        {
+            await SendEmailAsync(email,
+                "Rentify | Notificación",
+                message);
+        }
+
+        private async Task SendEmailAsync(string to, string subject, string body)
+        {
+            using var smtp = new SmtpClient(_smtpServer, _smtpPort)
             {
-                smtpClient.Credentials = new NetworkCredential(_senderEmail, _senderPassword);
-                smtpClient.EnableSsl = true;
+                UseDefaultCredentials = false,
+                Credentials = new NetworkCredential(_senderEmail, _senderPassword),
+                EnableSsl = true,
+                DeliveryMethod = SmtpDeliveryMethod.Network
+            };
 
-                var mailMessage = new MailMessage(_senderEmail, email, subject, body);
-                try
-                {
-                    await smtpClient.SendMailAsync(mailMessage);
-                }
-                catch (SmtpException ex)
-                {
-                    throw new Exception("Error al enviar el correo electrónico", ex);
-                }
+            var mail = new MailMessage(_senderEmail, to, subject, body);
+            try
+            {
+                await smtp.SendMailAsync(mail);
+            }
+            catch (SmtpException ex)
+            {
+                // Logging opcional aquí
+                throw new Exception("Error al enviar el correo electrónico", ex);
             }
         }
+
     }
 }
