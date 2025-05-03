@@ -12,6 +12,7 @@ namespace Domain.Entities
         PaymentSucceeded,
         Reminder,
         Overdue,
+        ReservationEndingSoon,
         Custom
     }
 }

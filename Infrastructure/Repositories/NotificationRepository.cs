@@ -1,6 +1,7 @@
 ﻿using Application.Interfaces.IRepositories;
 using Domain.Entities;
 using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +19,13 @@ namespace Infrastructure.Repositories
         {
             _context.Notifications.Add(entity);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Notification>> GetPending()
+        {
+            return await _context.Notifications
+                .Where(n => n.Status == NotificationStatus.Pending)
+                .ToListAsync();
         }
 
         public async Task Update(Notification entity)

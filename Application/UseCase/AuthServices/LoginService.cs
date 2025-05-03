@@ -53,7 +53,7 @@ namespace Application.UseCase.AuthServices
 
             if (!user.IsActive)
             {
-                throw new InactiveUserException("La cuenta de usuario está inactiva. Por favor, contacte con soporte.");
+                throw new InactiveUserException("La cuenta de usuario está inactiva.");
             }
 
             if (user.LockoutEndDate.HasValue && user.LockoutEndDate.Value > now)

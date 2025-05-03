@@ -65,6 +65,7 @@ builder.Services.AddSingleton<IResetCodeGenerator, ResetCodeGenerator>();
 builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddHostedService<NotificationDispatcher>();
 
 
 //CQRS

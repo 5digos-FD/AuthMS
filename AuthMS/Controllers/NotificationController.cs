@@ -10,11 +10,11 @@ namespace AuthMS.Controllers
     [ApiController]
     public class NotificationController : ControllerBase
     {
-        private readonly INotificationService _notif;
+        private readonly INotificationService _notificationService;
 
-        public NotificationController(INotificationService notif)
+        public NotificationController(INotificationService notificationService)
         {
-            _notif = notif;
+            _notificationService = notificationService;
         }
 
         /// <summary>
@@ -25,7 +25,7 @@ namespace AuthMS.Controllers
         [HttpPost]
         public async Task<IActionResult> PostEvent([FromBody] NotificationEventRequest request)
         {
-            await _notif.EnqueueEvent(request);
+            await _notificationService.EnqueueEvent(request);
             return Accepted();
         }
     }

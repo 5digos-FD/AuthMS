@@ -11,5 +11,6 @@ namespace Application.Interfaces.IRepositories
     {
         Task Add(Notification notification);
         Task Update(Notification notification);
+        Task<List<Notification>> GetPending();
     }
 }
