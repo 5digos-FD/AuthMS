@@ -10,6 +10,6 @@ namespace Application.Dtos.Request
     {
         public int UserId { get; set; }
         public string EventType { get; set; }
-        public object Payload { get; set; }
+        public object? Payload { get; set; }
     }
 }
