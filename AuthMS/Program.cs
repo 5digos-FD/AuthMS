@@ -23,6 +23,7 @@ using Application.Interfaces.IServices;
 using Application.Interfaces.IRepositories;
 using Application.UseCase.NotificationServices;
 using Infrastructure.Repositories;
+using Infrastructure.Service.NotificationFormatter;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,6 +67,9 @@ builder.Services.AddScoped<IEmailVerificationService, EmailVerificationService>(
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddHostedService<NotificationDispatcher>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationCreatedFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationUpdatedFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, DefaultNotificationFormatter>();
 
 
 //CQRS

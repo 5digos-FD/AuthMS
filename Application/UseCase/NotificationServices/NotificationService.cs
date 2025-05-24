@@ -42,7 +42,7 @@ namespace Application.UseCase.NotificationServices
                 UserId = request.UserId,
                 Type = type,
                 Status = NotificationStatus.Pending,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 Payload = JsonSerializer.Serialize(request.Payload)
             };
             await _repo.Add(notif);

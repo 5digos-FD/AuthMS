@@ -9,6 +9,8 @@ namespace Domain.Entities
     public enum NotificationType
     {
         ReservationCreated,
+        ReservationConfirmed,
+        ReservationUpdated,
         PaymentSucceeded,
         Reminder,
         Overdue,

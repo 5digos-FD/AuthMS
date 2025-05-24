@@ -1,5 +1,7 @@
-﻿using Application.Interfaces.IQuery;
+﻿using Application.Dtos.Notification;
+using Application.Interfaces.IQuery;
 using Application.Interfaces.IRepositories;
+using Application.Interfaces.IServices;
 using Application.Interfaces.IServices.IAuthServices;
 using Domain.Entities;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,32 +10,28 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Infrastructure.Service
 {
+
+
     public class NotificationDispatcher : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly IEnumerable<INotificationFormatter> _formatters;
 
-        public NotificationDispatcher(IServiceScopeFactory scopeFactory)
+        public NotificationDispatcher(
+            IServiceScopeFactory scopeFactory,
+            IEnumerable<INotificationFormatter> formatters)
         {
             _scopeFactory = scopeFactory;
-        }        
+            _formatters = formatters;
+        }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            // Diccionario de mensajes por defecto
-            var defaultMessages = new Dictionary<NotificationType, string>
-            {
-                { NotificationType.ReservationCreated, "Tu reserva ha sido confirmada correctamente." },
-                { NotificationType.PaymentSucceeded,  "Hemos recibido tu pago con éxito." },
-                { NotificationType.Reminder,          "Te recordamos que tienes una reserva próxima." },
-                { NotificationType.ReservationEndingSoon, "¡Atención! Tu reserva está por vencer en breve. Extiéndela ahora para evitar cargos adicionales." },
-                { NotificationType.Overdue,           "Has excedido el tiempo de tu reserva. Se aplicarán cargos adicionales." },
-                { NotificationType.Custom,            "Tienes una nueva notificación de Rentify." }
-            };
-
             while (!stoppingToken.IsCancellationRequested)
             {
                 using var scope = _scopeFactory.CreateScope();
@@ -46,45 +44,68 @@ namespace Infrastructure.Service
                 {
                     try
                     {
-                        // 1) Determinar cuerpo del email
-                        string raw = n.Payload?.Trim('"');
-                        string body;
-                        if (string.IsNullOrWhiteSpace(raw) || raw.Equals("null", StringComparison.OrdinalIgnoreCase))
-                        {
-                            // Usa plantilla por tipo
-                            body = defaultMessages.TryGetValue(n.Type, out var template)
-                                ? template
-                                : defaultMessages[NotificationType.Custom];
-                        }
-                        else
-                        {
-                            body = raw;
-                        }
-
-                        // 2) Obtener email y enviar
                         var user = await userQuery.GetUserById(n.UserId);
-                        if (user != null)
-                        {
-                            await emailService.SendCustomNotification(user.Email, body);
-                        }
+                        if (user == null) continue;
 
-                        // 3) Marcar como enviado
+                        // elijo el primer formatter que canHandle (o el genérico al final)
+                        var formatter = _formatters
+                            .First(f => f.CanHandle(n.Type));
+
+                        var body = await formatter.FormatAsync(n, user);
+
+                        await emailService.SendCustomNotification(user.Email, body);
+
                         n.Status = NotificationStatus.Sent;
-                        n.SentAt = DateTime.UtcNow;
+                        n.SentAt = DateTime.Now;
                     }
                     catch
                     {
-                        // Marcar fallo sin detener el loop
                         n.Status = NotificationStatus.Failed;
                     }
-
-                    // 4) Guardar cambios de estado
                     await repo.Update(n);
                 }
 
-                // Espera antes de volver a chequear
                 await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
             }
         }
+
+        //protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        //{
+        //    while (!stoppingToken.IsCancellationRequested)
+        //    {
+        //        using var scope = _scopeFactory.CreateScope();
+        //        var repo = scope.ServiceProvider.GetRequiredService<INotificationRepository>();
+        //        var userQuery = scope.ServiceProvider.GetRequiredService<IUserQuery>();
+        //        var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+
+        //        var pendings = await repo.GetPending();
+        //        var formatters = scope.ServiceProvider.GetServices<INotificationFormatter>();
+        //        foreach (var n in pendings)
+        //        {
+        //            try
+        //            {
+        //                var user = await userQuery.GetUserById(n.UserId);
+        //                if (user is null) throw new InvalidOperationException("Usuario no encontrado");
+
+        //                // Selecciona el formatter apropiado (o uno genérico)
+        //                var fmt = formatters.FirstOrDefault(f => f.CanHandle(n.Type))
+        //                          ?? new DefaultFormatter(defaultMessages);
+
+        //                var body = await fmt.FormatAsync(n, user);
+        //                await emailService.SendCustomNotification(user.Email, body);
+
+        //                n.Status = NotificationStatus.Sent;
+        //                n.SentAt = DateTime.UtcNow;
+        //            }
+        //            catch
+        //            {
+        //                n.Status = NotificationStatus.Failed;
+        //            }
+        //            await repo.Update(n);
+        //        }
+
+        //        await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+        //    }
+        //}
     }
 }

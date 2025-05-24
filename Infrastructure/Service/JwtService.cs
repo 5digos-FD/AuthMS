@@ -34,8 +34,12 @@ namespace Infrastructure.Service
 
             var claims = new ClaimsIdentity();
             claims.AddClaim(new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()));
+            claims.AddClaim(new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()));
             claims.AddClaim(new Claim(ClaimTypes.Role, user.Role));
             claims.AddClaim(new Claim("IsActive", user.IsActive.ToString()));
+            claims.AddClaim(new Claim("UserId", user.UserId.ToString()));
+            claims.AddClaim(new Claim("FirstName", user.FirstName.ToString()));
+            claims.AddClaim(new Claim("LastName", user.LastName.ToString()));
 
 
             var tokenDescriptor = new SecurityTokenDescriptor
