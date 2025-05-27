@@ -10,7 +10,7 @@ namespace Application.Dtos.Notification
     {
         public Guid ReservationId { get; set; }
         public string PickupBranchName { get; set; }
-        public string DropOffBranchName { get; set; }
+        public string DropOffBranchName { get; set; }        
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
     }

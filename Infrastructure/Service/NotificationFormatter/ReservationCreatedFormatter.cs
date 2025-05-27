@@ -57,11 +57,11 @@ namespace Infrastructure.Service.NotificationFormatter
                 <p>✅ Tu reserva ha sido <b>creada</b> correctamente.</p>
                 <hr/>
                 <p>📋 Detalles de la reserva:</p>                
-                <p>🆔  ID de Reserva:  <b>{dto.ReservationId}</b></p>
-                <p>📍  Sucursal de Recogida:  <b>{dto.PickupBranchName}</b></p>
-                <p>🏁  Sucursal de Devolución:  <b>{dto.DropOffBranchName}</b></p>
-                <p>🗓️  Inicio:  <b>{dto.StartTime:dd/MM/yyyy HH:mm} hs</b></p>
-                <p>⏰  Fin:  <b>{dto.EndTime:dd/MM/yyyy HH:mm} hs</b></p>
+                <p>🆔 <b>{dto.ReservationId}</b></p>
+                <p>📍 Retiro: <b>{dto.PickupBranchName}</b></p>
+                <p>🏁 Devolución: <b>{dto.DropOffBranchName}</b></p>
+                <p>🗓️ Inicio:  <b>{dto.StartTime:dd/MM/yyyy HH:mm} hs</b></p>
+                <p>🗓️ Fin:  <b>{dto.EndTime:dd/MM/yyyy HH:mm} hs</b></p>
                 <br>
 
                 <p>¡Gracias por elegir Rentify!</p>

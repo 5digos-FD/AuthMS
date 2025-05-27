@@ -69,6 +69,11 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddHostedService<NotificationDispatcher>();
 builder.Services.AddSingleton<INotificationFormatter, ReservationCreatedFormatter>();
 builder.Services.AddSingleton<INotificationFormatter, ReservationUpdatedFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationConfirmedFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationCancelledFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationPickedUpFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, ReservationReturnedFormatter>();
+builder.Services.AddSingleton<INotificationFormatter, PaymentSucceededFormatter>();
 builder.Services.AddSingleton<INotificationFormatter, DefaultNotificationFormatter>();
 
 
