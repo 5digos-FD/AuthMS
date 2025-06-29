@@ -53,6 +53,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 // Services
 builder.Services.AddScoped<IUserPostServices, UserPostServices>();
 builder.Services.AddScoped<IUserPutServices, UserPutServices>();
+builder.Services.AddScoped<IUserGetServices, UserGetServices>();
 builder.Services.AddScoped<IUserPatchServices, UserPatchServices>();
 builder.Services.AddScoped<ICryptographyService, CryptographyService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();

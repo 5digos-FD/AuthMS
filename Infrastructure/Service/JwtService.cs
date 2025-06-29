@@ -40,6 +40,8 @@ namespace Infrastructure.Service
             claims.AddClaim(new Claim("UserId", user.UserId.ToString()));
             claims.AddClaim(new Claim("FirstName", user.FirstName.ToString()));
             claims.AddClaim(new Claim("LastName", user.LastName.ToString()));
+            //claims.AddClaim(new Claim("Email", user.Email.ToString()));
+            //claims.AddClaim(new Claim("Dni", user.Dni.ToString()));
 
 
             var tokenDescriptor = new SecurityTokenDescriptor

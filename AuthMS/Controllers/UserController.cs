@@ -16,12 +16,15 @@ namespace AuthMS.Controllers
         private readonly IUserPostServices _userPostService;
         private readonly IUserPutServices _userPutService;
         private readonly IUserPatchServices _userPatchService;
+        private readonly IUserGetServices _userGetService;
 
-        public UserController(IUserPostServices userPostService, IUserPutServices userPutService, IUserPatchServices userPatchService)
+        public UserController(IUserPostServices userPostService, IUserPutServices userPutService, IUserPatchServices userPatchService, IUserGetServices userGetService)
         {
             _userPostService = userPostService;
             _userPutService = userPutService;
             _userPatchService = userPatchService;
+            _userGetService = userGetService;
+
         }
 
         /// <summary>
@@ -97,6 +100,33 @@ namespace AuthMS.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new ApiError { Message = ex.Message });
+            }
+        }
+
+
+        /// <summary>
+        /// Recupera información detallada sobre un usuario específico a partir de su ID.
+        /// </summary>
+        /// <param name="id">ID único del usuario</param>
+        /// <response code="200">Success</response>
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(UserResponse), 200)]
+        [ProducesResponseType(typeof(ApiError), 400)]
+        [ProducesResponseType(typeof(ApiError), 404)]
+        public async Task<IActionResult> GetUserById([FromRoute] int id)
+        {
+            try
+            {
+                var result = await _userGetService.GetUserById(id);
+                return new JsonResult(result) { StatusCode = 200 };
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new ApiError { Message = ex.Message });
+            }
+            catch (NotFoundException ex)
+            {               
+                return NotFound(new ApiError { Message = ex.Message });
             }
         }
     }
